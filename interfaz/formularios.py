@@ -15,9 +15,10 @@ from datetime import date, datetime
 # =========================================================
 
 INGENIEROS_RESPONSABLES = [
-    "Ing. José Nikol Cruz (C-4565)",
+    "Ing. José Nikol Cruz (C-4595)",
     "Ing. Romario Lara (C-4161)",
-    "Ing. Martha Benvidez (C-4191)",
+    "Ing. Martha Benvidez (C-4195)",
+    " ",
 ]
 
 
