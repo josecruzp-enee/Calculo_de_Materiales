@@ -192,7 +192,6 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
             "materiales": _preview_df(
                 entrada.df_materiales
             ),
-
             "catalogo": _preview_df(
                 entrada.df_catalogo
             ),
@@ -230,7 +229,9 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         debug["df_materiales_costos"] = _preview_df(
             df_materiales_costos
         )
+
         entrada.df_costos_materiales = df_materiales_costos
+
         # =====================================================
         # 4. VALIDACIÓN ESTRUCTURAS
         # =====================================================
@@ -239,7 +240,8 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
 
         if not isinstance(entrada.df_estructuras, pd.DataFrame):
             raise TypeError(
-                f"df_estructuras no es DataFrame: {type(entrada.df_estructuras)}"
+                f"df_estructuras no es DataFrame: "
+                f"{type(entrada.df_estructuras)}"
             )
 
         if entrada.df_estructuras.empty:
@@ -275,11 +277,9 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         df_costos_estructura = (
             calcular_costos_por_estructura(
                 df_estructuras=entrada.df_estructuras,
-
                 df_materiales_por_estructura=(
                     entrada.df_materiales_por_estructura
                 ),
-
                 df_precios_materiales=df_costos
             )
         )
@@ -289,7 +289,9 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
             or not isinstance(df_costos_estructura, pd.DataFrame)
             or df_costos_estructura.empty
         ):
-            raise ValueError("df_costos_estructura inválido o vacío")
+            raise ValueError(
+                "df_costos_estructura inválido o vacío"
+            )
 
         debug["df_costos_estructura"] = _preview_df(
             df_costos_estructura
@@ -312,7 +314,8 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
 
                 if not isinstance(res_mano_obra, dict):
                     raise TypeError(
-                        f"calcular_mano_obra_proyecto no devolvió dict: {type(res_mano_obra)}"
+                        "calcular_mano_obra_proyecto no devolvió dict: "
+                        f"{type(res_mano_obra)}"
                     )
 
                 df_mano_obra = res_mano_obra.get(
@@ -321,6 +324,7 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
 
                 debug["mano_obra_ok"] = res_mano_obra.get("ok")
                 debug["mano_obra_keys"] = list(res_mano_obra.keys())
+
                 debug["df_mano_obra"] = _preview_df(
                     df_mano_obra
                 )
@@ -336,7 +340,8 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         # =====================================================
         if df_mano_obra is None:
             raise ValueError(
-                f"df_mano_obra es None. Error previo: {debug.get('mano_obra_error')}"
+                "df_mano_obra es None. Error previo: "
+                f"{debug.get('mano_obra_error')}"
             )
 
         if not isinstance(df_mano_obra, pd.DataFrame):
@@ -351,12 +356,14 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
 
         if "Estructura" not in columnas_mano_obra:
             raise KeyError(
-                f"df_mano_obra no tiene columna 'Estructura'. Columnas: {list(df_mano_obra.columns)}"
+                "df_mano_obra no tiene columna 'Estructura'. "
+                f"Columnas: {list(df_mano_obra.columns)}"
             )
 
         if "Precio" not in columnas_mano_obra:
             raise KeyError(
-                f"df_mano_obra no tiene columna 'Precio'. Columnas: {list(df_mano_obra.columns)}"
+                "df_mano_obra no tiene columna 'Precio'. "
+                f"Columnas: {list(df_mano_obra.columns)}"
             )
 
         columnas_costos_estructura = set(
@@ -368,9 +375,11 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
             "Cantidad",
             "Costo Unitario",
         ]:
+
             if col not in columnas_costos_estructura:
                 raise KeyError(
-                    f"df_costos_estructura no tiene columna '{col}'. Columnas: {list(df_costos_estructura.columns)}"
+                    f"df_costos_estructura no tiene columna '{col}'. "
+                    f"Columnas: {list(df_costos_estructura.columns)}"
                 )
 
         filas = []
@@ -420,6 +429,10 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
 
                 "Cantidad": cantidad,
 
+                "Cantidad Material": cantidad,
+
+                "Cantidad Mano Obra": cantidad,
+
                 "Material Unitario": round(
                     material_unit,
                     2
@@ -442,7 +455,7 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
             })
 
         # =====================================================
-        # DATAFRAME FINAL
+        # 8. DATAFRAME FINAL
         # =====================================================
         df_precios_estructura = pd.DataFrame(
             filas
@@ -452,7 +465,7 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
             raise ValueError("df_precios_estructura vacío")
 
         # =====================================================
-        # CABLES
+        # 9. CABLES
         # =====================================================
         df_precios_estructura = (
             _agregar_cable_a_precios(
@@ -468,16 +481,25 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
             or df_precios_estructura.empty
         ):
             raise ValueError(
-                "df_precios_estructura inválido o vacío después de agregar cables"
+                "df_precios_estructura inválido o vacío "
+                "después de agregar cables"
             )
 
         # =====================================================
-        # SUBTOTAL
+        # 10. ADICIONALES DE MANO DE OBRA
+        # =====================================================
+        df_precios_estructura = (
+            _agregar_adicionales_a_precios(
+                df_precios_estructura,
+                df_mano_obra,
+            )
+        )
+
+        # =====================================================
+        # 11. SUBTOTAL
         # =====================================================
         df_precios_estructura["Subtotal"] = (
-            df_precios_estructura[
-                "Total Proyecto"
-            ]
+            df_precios_estructura["Total Proyecto"]
         )
 
         total_proyecto = float(
@@ -487,20 +509,21 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         debug["total_proyecto"] = total_proyecto
 
         # =====================================================
-        # DEBUG FINAL
+        # 12. DEBUG FINAL
         # =====================================================
         debug_guardar(
             "ORQUESTADOR_COSTOS_FINAL",
             {
                 "precios": _preview_df(
-                    df_precios_estructura
+                    df_precios_estructura,
+                    n=len(df_precios_estructura)
                 ),
                 "total_proyecto": total_proyecto,
             }
         )
 
         # =====================================================
-        # OUTPUT
+        # 13. OUTPUT
         # =====================================================
         return {
 
@@ -530,6 +553,7 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         }
 
     except Exception as e:
+
         import traceback
 
         error_msg = f"{type(e).__name__}: {e}"
@@ -539,18 +563,27 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         debug["TRACEBACK"] = traceback_txt
 
         return {
+
             "ok": False,
+
             "error": error_msg,
+
             "traceback": traceback_txt,
+
             "errores": [error_msg],
 
             "df_costos_materiales": None,
+
             "df_costos_estructura": None,
+
             "df_mano_obra": None,
+
             "df_precios_estructura": None,
+
             "df_resumen_costos": None,
 
             "total_materiales": 0.0,
+
             "total_proyecto": 0.0,
 
             "debug": debug,
