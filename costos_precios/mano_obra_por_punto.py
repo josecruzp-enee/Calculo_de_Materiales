@@ -299,6 +299,12 @@ ADICIONALES_MANO_OBRA: list[dict] = [
         "Cantidad": 1,
         "Precio": 2000,
     },
+        {
+        "Punto": "ADICIONAL",
+        "Estructura": "Reemplazo de conductor #1/0 AWG ACSR (30 m, 3F)",
+        "Cantidad": 90,
+        "Precio": 100,
+    },
 ]
 
 # ==========================================================
