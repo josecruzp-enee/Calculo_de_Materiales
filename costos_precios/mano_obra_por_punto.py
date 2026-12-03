@@ -266,19 +266,19 @@ ADICIONALES_MANO_OBRA: list[dict] = [
     {
         "Punto": "P-01 / P-04",
         "Estructura": "Desmontaje de A-III-1 en postes #1 y #4",
-        "Cantidad": 1,
+        "Cantidad": 2,
         "Precio": 1000,
     },
     {
         "Punto": "P-01",
         "Estructura": "Reubicación de cuchillas cortacircuitos a poste #1",
-        "Cantidad": 1,
+        "Cantidad": 3,
         "Precio": 3000,
     },
     {
         "Punto": "P-03 / P-04",
         "Estructura": "Desmontaje de postes tubulares de 35' (#3 y #4)",
-        "Cantidad": 1,
+        "Cantidad": 2,
         "Precio": 3000,
     },
     {
