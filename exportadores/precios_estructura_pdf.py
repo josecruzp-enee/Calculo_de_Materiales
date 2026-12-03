@@ -163,12 +163,19 @@ def generar_tabla_precios_estructura(
         # =================================================
         # DESCRIPCIÓN
         # =================================================
-        if estructura.startswith("CONDUCTOR"):
+        if estructura.upper().startswith((
+            "DESMONTAJE",
+            "REUBICACIÓN",
+            "REUBICACION",
+            "REEMPLAZO",
+        )):
+            texto = estructura
+
+        elif estructura.upper().startswith("CONDUCTOR"):
             texto = f"Suministro e instalación de {estructura}"
+
         else:
             texto = f"Suministro e instalación de estructura {estructura}"
-
-        descripcion = Paragraph(texto, style_small)
 
         # =================================================
         # FILA NORMAL
