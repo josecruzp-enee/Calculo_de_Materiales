@@ -370,7 +370,7 @@ def tabla_presupuesto(df_detalle):
         estructura = str(r["Estructura"])
 
         if estructura.upper().strip().startswith(
-            ("DESMONTAJE", "REUBICACIÓN", "REUBICACION")
+            ("DESMONTAJE", "REUBICACIÓN", "REUBICACION", "REEMPLAZO")
         ):
             descripcion = estructura
         else:
