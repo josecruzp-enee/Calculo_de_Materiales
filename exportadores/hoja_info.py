@@ -116,19 +116,32 @@ def _desc_transformadores(df):
 
     resumen = trafos.groupby("cod")["Cantidad"].sum().reset_index()
 
-    partes = [
-        f'{int(r["Cantidad"])} x {r["cod"]}'
-        for _, r in resumen.iterrows()
-    ]
+    partes = []
 
-    total = int(trafos["Cantidad"].sum())
+    for _, r in resumen.iterrows():
 
-    tipo_txt = _plural("transformador", total)
+        codigo = r["cod"]
+        cantidad = int(r["Cantidad"])
 
-    return (
-        f"Instalación de {total} {tipo_txt} "
-        f"en conexión {', '.join(partes)}."
-    )
+        if codigo.startswith("TD-"):
+
+            capacidad = codigo.replace("TD-", "").replace("KVA", "")
+
+            partes.append(
+                f"{cantidad} {'banco' if cantidad == 1 else 'bancos'} "
+                f"en delta abierto, compuesto cada uno por "
+                f"2 transformadores de {capacidad} kVA"
+            )
+
+        else:
+
+            partes.append(
+                f"{cantidad} x {codigo}"
+            )
+
+    return f"Instalación de {'; '.join(partes)}."
+
+
 # =========================================================
 # DESCRIPCIÓN: LUMINARIAS
 # =========================================================
