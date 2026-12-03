@@ -294,18 +294,13 @@ def tabla_presupuesto_general(df_detalle):
 # TABLA BASE C2
 # ======================================================
 
+# ======================================================
+# TABLA BASE C2
+# ======================================================
+
 def tabla_presupuesto(df_detalle):
 
-    # ==================================================
-    # EXCLUIR DESMONTAJES GENERADOS POR OTROS MÓDULOS
-    # ==================================================
-
-    df_base = df_detalle[
-        ~df_detalle["Estructura"]
-        .astype(str)
-        .str.upper()
-        .str.startswith("DESMONTAJE")
-    ].copy()
+    df_base = df_detalle.copy()
 
     df = (
         df_base
@@ -333,8 +328,17 @@ def tabla_presupuesto(df_detalle):
 
     for _, r in df.iterrows():
 
+        estructura = str(r["Estructura"])
+
+        if estructura.upper().strip().startswith(
+            ("DESMONTAJE", "REUBICACIÓN", "REUBICACION")
+        ):
+            descripcion = estructura
+        else:
+            descripcion = f"Instalación de {estructura}"
+
         data.append([
-            f"Instalación de {r['Estructura']}",
+            descripcion,
             f"L {r['Precio']:,.2f}",
             int(r["Cantidad"]),
             f"L {r['Subtotal']:,.2f}",
@@ -366,8 +370,6 @@ def tabla_presupuesto(df_detalle):
     )
 
     return tabla
-
-
 # ======================================================
 # TABLA GLOBAL DE DESMONTAJES
 # ======================================================
