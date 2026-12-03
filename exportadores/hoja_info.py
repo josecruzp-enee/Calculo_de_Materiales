@@ -107,18 +107,28 @@ def _desc_postes(df):
 # =========================================================
 def _desc_transformadores(df):
 
-    trafos = df[df["cod"].str.contains(r"\bT[ST]-", regex=True, na=False)]
+    trafos = df[df["cod"].str.contains(
+        r"\bT[STD]-", regex=True, na=False
+    )]
+
     if trafos.empty:
         return None
 
     resumen = trafos.groupby("cod")["Cantidad"].sum().reset_index()
-    partes = [f'{int(r["Cantidad"])} x {r["cod"]}' for _, r in resumen.iterrows()]
+
+    partes = [
+        f'{int(r["Cantidad"])} x {r["cod"]}'
+        for _, r in resumen.iterrows()
+    ]
+
     total = int(trafos["Cantidad"].sum())
 
     tipo_txt = _plural("transformador", total)
 
-    return f"Instalación de {total} {tipo_txt} en conexión {', '.join(partes)}."
-    
+    return (
+        f"Instalación de {total} {tipo_txt} "
+        f"en conexión {', '.join(partes)}."
+    )
 # =========================================================
 # DESCRIPCIÓN: LUMINARIAS
 # =========================================================
