@@ -409,7 +409,8 @@ def ejecutar_costos(entrada: EntradaCostos) -> Dict[str, Any]:
         df_precios_estructura = (
             _agregar_cable_a_precios(
                 df_precios_estructura,
-                entrada
+                entrada,
+                contratista=entrada.contratista
             )
         )
 
