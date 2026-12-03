@@ -115,7 +115,55 @@ def calcular_costos_cable(df_cables):
 
     return total
 
+def _agregar_adicionales_a_precios(
+    df_precios_estructura: pd.DataFrame,
+    df_mano_obra: pd.DataFrame,
+) -> pd.DataFrame:
 
+    if df_mano_obra is None or df_mano_obra.empty:
+        return df_precios_estructura
+
+    df_adicionales = df_mano_obra[
+        df_mano_obra["Estructura"]
+        .astype(str)
+        .str.strip()
+        .str.upper()
+        .str.startswith((
+            "DESMONTAJE",
+            "REUBICACIÓN",
+            "REUBICACION",
+            "REEMPLAZO",
+        ))
+    ].copy()
+
+    if df_adicionales.empty:
+        return df_precios_estructura
+
+    filas = []
+
+    for _, r in df_adicionales.iterrows():
+
+        cantidad = float(r["Cantidad"])
+        precio = float(r["Precio"])
+
+        filas.append({
+            "Estructura": r["Estructura"],
+            "Cantidad": cantidad,
+            "Material Unitario": 0.0,
+            "Mano Obra Unitaria": precio,
+            "Total Unitario": precio,
+            "Total Proyecto": round(cantidad * precio, 2),
+            "Cantidad Material": 0.0,
+            "Cantidad Mano Obra": cantidad,
+        })
+
+    return pd.concat(
+        [
+            df_precios_estructura,
+            pd.DataFrame(filas),
+        ],
+        ignore_index=True,
+    )
 # =====================================================
 # ORQUESTADOR
 # =====================================================
