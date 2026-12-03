@@ -145,7 +145,11 @@ def generar_tabla_precios_estructura(
         total = total_material + total_instalacion
 
         # Solo para mostrar en columna CANT
-        cantidad = cantidad_material
+        cantidad = (
+            cantidad_mano_obra
+            if cantidad_material == 0
+            else cantidad_material
+        )
         total_unit = material + mano_obra
 
         # =================================================
