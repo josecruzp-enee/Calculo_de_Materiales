@@ -261,8 +261,44 @@ PRECIOS_FIJOS_2 = {
 # ]
 # ==========================================================
 
-ADICIONALES_MANO_OBRA: list[dict] = []
-
+ADICIONALES_MANO_OBRA: list[dict] = [
+    {
+        "Punto": "P-01 / P-04",
+        "Estructura": "Desmontaje de A-III-1 en postes #1 y #4",
+        "Cantidad": 1,
+        "Precio": 1000,
+    },
+    {
+        "Punto": "P-01",
+        "Estructura": "Reubicación de cuchillas cortacircuitos a poste #1",
+        "Cantidad": 1,
+        "Precio": 3000,
+    },
+    {
+        "Punto": "P-03 / P-04",
+        "Estructura": "Desmontaje de postes tubulares de 35' (#3 y #4)",
+        "Cantidad": 1,
+        "Precio": 3000,
+    },
+    {
+        "Punto": "P-03",
+        "Estructura": "Desmontaje de A-III-5 en poste #3",
+        "Cantidad": 1,
+        "Precio": 2000,
+    },
+    {
+        "Punto": "P-03",
+        "Estructura": "Desmontaje de B-I-5 en poste #3",
+        "Cantidad": 1,
+        "Precio": 1000,
+    },
+    {
+        "Punto": "P-05",
+        "Estructura": "Reubicación de B-III-4C a poste #5",
+        "Cantidad": 1,
+        "Precio": 2000,
+    },
+]
 
 # ==========================================================
 # UTILIDADES
