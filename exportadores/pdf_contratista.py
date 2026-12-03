@@ -304,16 +304,55 @@ def tabla_presupuesto(df_detalle):
 
     df = (
         df_base
-        .groupby(
-            "Estructura",
-            as_index=False
-        )
+        .groupby("Estructura", as_index=False)
         .agg({
             "Cantidad": "sum",
             "Precio": "first",
             "Subtotal": "sum",
         })
     )
+
+    def orden_estructura(nombre):
+
+        nombre = str(nombre).upper().strip()
+
+        if nombre.startswith(("PC-", "PCA-", "PM-", "PT-")):
+            return 1
+
+        if nombre.startswith("A-"):
+            return 2
+
+        if nombre.startswith("B-"):
+            return 3
+
+        if nombre.startswith(("CT-", "CS-", "CA-", "G-", "ER-", "AC-")):
+            return 4
+
+        if nombre.startswith("R-"):
+            return 5
+
+        if nombre.startswith(("TS-", "TT-", "TD-")):
+            return 6
+
+        if nombre.startswith(("CONDUCTOR", "NEUTRO", "HILO PILOTO")):
+            return 7
+
+        if nombre.startswith("LL-"):
+            return 8
+
+        if nombre.startswith("DESMONTAJE"):
+            return 10
+
+        if nombre.startswith(("REUBICACIÓN", "REUBICACION")):
+            return 11
+
+        return 9
+
+    df["Orden"] = df["Estructura"].apply(orden_estructura)
+
+    df = df.sort_values(
+        ["Orden", "Estructura"]
+    ).reset_index(drop=True)
 
     data = [
         [
@@ -344,9 +383,7 @@ def tabla_presupuesto(df_detalle):
             f"L {r['Subtotal']:,.2f}",
         ])
 
-        total += float(
-            r["Subtotal"]
-        )
+        total += float(r["Subtotal"])
 
     data.append([
         "",
@@ -365,11 +402,10 @@ def tabla_presupuesto(df_detalle):
         ]
     )
 
-    tabla.setStyle(
-        estilo_tabla()
-    )
+    tabla.setStyle(estilo_tabla())
 
     return tabla
+
 # ======================================================
 # TABLA GLOBAL DE DESMONTAJES
 # ======================================================
