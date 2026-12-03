@@ -8,6 +8,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.enums import TA_CENTER
 import re
 from exportadores.pdf_base import formatear_tension
+from costos_precios.mano_obra_por_punto import ADICIONALES_MANO_OBRA
 # =========================================================
 # HELPERS
 # =========================================================
@@ -448,11 +449,11 @@ def hoja_info_proyecto(datos_proyecto, df_estructuras=None, doc_width=None):
     styles = getSampleStyleSheet()
     styleN = styles["Normal"]
 
-    # 🔥 TÍTULO CENTRADO
     styleTitulo = styles["Heading1"].clone("titulo_centrado")
     styleTitulo.alignment = TA_CENTER
 
     elems = []
+
     if doc_width is None:
         doc_width = 450
 
@@ -473,11 +474,14 @@ def hoja_info_proyecto(datos_proyecto, df_estructuras=None, doc_width=None):
     lineas = []
 
     if isinstance(df_estructuras, pd.DataFrame) and not df_estructuras.empty:
+
         df = df_estructuras.copy()
         df["cod"] = df["Estructura"].astype(str).str.upper()
 
         for fn in [_desc_postes, _desc_transformadores, _desc_luminarias]:
+
             res = fn(df)
+
             if res:
                 lineas.append(res)
 
@@ -488,17 +492,34 @@ def hoja_info_proyecto(datos_proyecto, df_estructuras=None, doc_width=None):
     if lineas_circuitos:
         lineas.extend(lineas_circuitos)
 
+    # =====================================================
+    # TRABAJOS ADICIONALES
+    # =====================================================
+
+    for item in ADICIONALES_MANO_OBRA:
+
+        descripcion = str(
+            item.get("Estructura", "")
+        ).strip()
+
+        if descripcion:
+            lineas.append(
+                descripcion.rstrip(".") + "."
+            )
+
+    # =====================================================
+
     if not lineas:
         lineas.append("No se cuenta con información suficiente.")
 
     for i, l in enumerate(lineas):
+
         elems.append(Paragraph(f"{i+1}. {l}", styleN))
         elems.append(Spacer(1, 4))
 
     elems.append(Spacer(1, 10))
 
     return elems
-
 
 # =========================================================
 # WRAPPER
