@@ -139,8 +139,8 @@ PRECIOS_FIJOS_2 = {
     "TS-37.5KVA": 25000,
     "TS-50KVA": 30000,
     "TS-100KVA": 40000,
-    "TT-50KVA": 50000,
-    "TD-37.5KVA": 40000,
+    "TT-50KVA": 80000,
+    "TD-37.5KVA": 60000,
 
     # Conductores - tarifas globales
     "CONDUCTOR BT GLOBAL": 100,
