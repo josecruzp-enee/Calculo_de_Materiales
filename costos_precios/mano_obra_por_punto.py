@@ -261,7 +261,7 @@ PRECIOS_FIJOS_2 = {
 #     },
 # ]
 # ==========================================================
-
+ACTIVAR_ADICIONALES_MANO_OBRA = False
 ADICIONALES_MANO_OBRA: list[dict] = [
     {
         "Punto": "P-01 / P-04",
@@ -633,7 +633,7 @@ def _agregar_adicionales(df_detalle: pd.DataFrame) -> pd.DataFrame:
     reubicación u otro trabajo se incorpora automáticamente.
     """
 
-    if not ADICIONALES_MANO_OBRA:
+    if not ACTIVAR_ADICIONALES_MANO_OBRA or not ADICIONALES_MANO_OBRA:
         return df_detalle
 
     filas = []
