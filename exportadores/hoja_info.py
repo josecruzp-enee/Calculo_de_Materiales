@@ -8,7 +8,10 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.enums import TA_CENTER
 import re
 from exportadores.pdf_base import formatear_tension
-from costos_precios.mano_obra_por_punto import ADICIONALES_MANO_OBRA
+from costos_precios.mano_obra_por_punto import (
+    ADICIONALES_MANO_OBRA,
+    ACTIVAR_ADICIONALES_MANO_OBRA,
+)
 # =========================================================
 # HELPERS
 # =========================================================
@@ -495,17 +498,17 @@ def hoja_info_proyecto(datos_proyecto, df_estructuras=None, doc_width=None):
     # =====================================================
     # TRABAJOS ADICIONALES
     # =====================================================
+    if ACTIVAR_ADICIONALES_MANO_OBRA:
+        for item in ADICIONALES_MANO_OBRA:
 
-    for item in ADICIONALES_MANO_OBRA:
+            descripcion = str(
+                item.get("Estructura", "")
+            ).strip()
 
-        descripcion = str(
-            item.get("Estructura", "")
-        ).strip()
-
-        if descripcion:
-            lineas.append(
-                descripcion.rstrip(".") + "."
-            )
+            if descripcion:
+                lineas.append(
+                    descripcion.rstrip(".") + "."
+                )
 
     # =====================================================
 
